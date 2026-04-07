@@ -1,0 +1,574 @@
+<!--
+  MONITOR DE MERCADOS · Inversiones Andinas — MVP v3 (con branding IA)
+  =====================================================================
+  INSTALACIÓN: Pegá en un bloque "HTML personalizado" de WordPress
+  
+  FUENTES: Poppins + Roboto (manual de marca IA)
+  COLORES: Paleta oficial IA (#073AAB primario, #18B488 complementario)
+  
+  AUTOMÁTICO: dólares (dolarapi.com), Merval + riesgo país + inflación (argentinadatos.com)
+  MANUAL: tasas caución/LECAP/PF y mercados globales → editá sección MANUAL abajo
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* ══ VARIABLES — Paleta oficial Inversiones Andinas ══ */
+.ia{
+  --prim-dark:  #05297A;  /* azul más oscuro */
+  --prim:       #073AAB;  /* primario IA */
+  --prim-mid:   #0741AD;  /* interfaz primario */
+  --prim-sec:   #2465F6;  /* secundario IA */
+  --prim-lt:    #5386F8;  /* azul claro */
+  --prim-xlt:   #84A9FA;  /* azul muy claro */
+  --green-dk:   #128766;  /* verde oscuro */
+  --green:      #18B488;  /* verde complementario IA */
+  --green-lt:   #21E2AB;  /* verde claro */
+  --cream:      #F5EDDA;  /* crema */
+  --bg:         #F2F2F2;  /* fondo interfaz B&N 95 */
+  --card:       #FFFFFF;
+  --txt:        #262626;  /* B&N 15 */
+  --txt-mid:    #8C8C8C;  /* B&N 55 */
+  --border:     rgba(7,58,171,.10);
+  --border-md:  rgba(7,58,171,.16);
+  --up:         #128766;
+  --up-bg:      #E6F7F2;
+  --dn:         #C0392B;
+  --dn-bg:      #FDECEA;
+  --neu-bg:     #EEF3FD;
+  --neu-txt:    #073AAB;
+  --poppins:    'Poppins', system-ui, sans-serif;
+  --roboto:     'Roboto', system-ui, sans-serif;
+  --radius-btn: 100px;   /* botones muy redondeados — manual IA */
+  --radius-card:12px;
+  --radius-sm:  8px;
+
+  font-family: var(--roboto);
+  background: var(--bg);
+  color: var(--txt);
+  border-radius: 16px;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ══ TICKER ══ */
+.ia-tk { background: var(--prim-dark); height: 40px; overflow: hidden; position: relative; }
+.ia-tk::after { content:''; position:absolute; right:0; top:0; width:80px; height:100%;
+  background: linear-gradient(to right, transparent, var(--prim-dark)); pointer-events:none; }
+.ia-tt { display:flex; align-items:center; height:100%;
+  animation: ia-scroll 35s linear infinite; white-space:nowrap; }
+.ia-tt:hover { animation-play-state:paused; }
+@keyframes ia-scroll { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+.ia-ti { display:inline-flex; align-items:center; gap:6px; padding:0 22px;
+  border-right:1px solid rgba(255,255,255,.12); font-family:var(--roboto); font-size:12px; font-weight:400; }
+.ia-tl { color:rgba(255,255,255,.42); }
+.ia-tv { color:#fff; font-weight:500; }
+.ia-tu { color:#21E2AB; font-size:11px; }
+.ia-td { color:#fca5a5; font-size:11px; }
+
+/* ══ HEADER ══ */
+.ia-hd { background: var(--card); border-bottom:1px solid var(--border); padding:20px 22px 0; }
+.ia-hr { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:14px; }
+.ia-ht { font-family:var(--poppins); font-size:18px; font-weight:700; color:var(--prim); letter-spacing:-.3px; }
+.ia-hs { font-size:12px; color:var(--txt-mid); margin-top:2px; font-weight:400; }
+.ia-upd { display:flex; align-items:center; gap:6px; font-family:var(--roboto); font-size:10px; color:var(--txt-mid); }
+.ia-dot { width:6px; height:6px; border-radius:50%; background:var(--green); animation:pulse 2s ease-in-out infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.35} }
+
+/* ══ TABS ══ */
+.ia-tabs { display:flex; overflow-x:auto; scrollbar-width:none; margin-top:4px; }
+.ia-tabs::-webkit-scrollbar { display:none; }
+.ia-tab { padding:10px 18px; font-family:var(--poppins); font-size:12.5px; font-weight:500;
+  color:var(--txt-mid); border-bottom:2.5px solid transparent; cursor:pointer;
+  white-space:nowrap; transition:all .15s; user-select:none; margin-bottom:-1px; }
+.ia-tab:hover { color:var(--prim); }
+.ia-tab.on { color:var(--prim-sec); border-bottom-color:var(--prim-sec); }
+
+/* ══ BODY ══ */
+.ia-bd { padding:22px; display:flex; flex-direction:column; gap:22px; max-width:960px; }
+.ia-lbl { font-family:var(--poppins); font-size:10px; font-weight:600; letter-spacing:.1em;
+  text-transform:uppercase; color:var(--prim-xlt); margin-bottom:10px; }
+
+/* ══ GRIDS ══ */
+.ia-g3 { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+.ia-g2 { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+.ia-g4 { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+@media(max-width:600px){
+  .ia-g3,.ia-g4 { grid-template-columns:repeat(2,1fr); }
+  .ia-g2 { grid-template-columns:1fr; }
+  .ia-bd { padding:16px; gap:18px; }
+  .ia-hd { padding:16px 16px 0; }
+  .ia-tab { padding:8px 12px; font-size:12px; }
+}
+
+/* ══ DOLAR CARD ══ */
+.ia-dc { background:var(--card); border:1px solid var(--border); border-radius:var(--radius-card);
+  padding:14px 16px; transition:box-shadow .15s; }
+.ia-dc:hover { box-shadow:0 4px 16px rgba(7,58,171,.08); }
+.ia-dl { font-family:var(--poppins); font-size:11px; font-weight:600; color:var(--prim-xlt);
+  margin-bottom:6px; text-transform:uppercase; letter-spacing:.05em; }
+.ia-dv { font-size:24px; font-weight:700; font-family:var(--poppins); color:var(--prim);
+  letter-spacing:-.5px; line-height:1; margin-bottom:6px; }
+.ia-dv.ld { color:var(--txt-mid); font-size:16px; font-weight:400; }
+
+/* Mini CTA en dolar card */
+.ia-dcta { margin-top:10px; padding-top:10px; border-top:1px solid var(--border); }
+.ia-dcta a { font-family:var(--poppins); font-size:10.5px; font-weight:600; color:var(--prim-sec);
+  text-decoration:none; display:flex; align-items:center; gap:3px; }
+.ia-dcta a:hover { color:var(--prim); }
+
+/* ══ BADGES ══ */
+.b { display:inline-block; font-family:var(--roboto); font-size:10px; font-weight:500;
+  padding:2px 8px; border-radius:var(--radius-btn); }
+.bu { background:var(--up-bg); color:var(--up); }
+.bd { background:var(--dn-bg); color:var(--dn); }
+.bn { background:var(--neu-bg); color:var(--neu-txt); }
+
+/* ══ DIVIDER ══ */
+.ia-div { height:1px; background:var(--border); }
+
+/* ══ LOCAL CARDS (Merval, RP, Inflación) ══ */
+.ia-mc { background:var(--card); border:1px solid var(--border); border-radius:var(--radius-card);
+  padding:16px; }
+.ia-mc-lbl { font-family:var(--poppins); font-size:11px; font-weight:600; color:var(--prim-xlt);
+  text-transform:uppercase; letter-spacing:.05em; margin-bottom:4px; }
+.ia-mc-val { font-family:var(--poppins); font-size:28px; font-weight:700; color:var(--prim);
+  letter-spacing:-1px; line-height:1.1; }
+.ia-mc-sub { font-size:12px; color:var(--txt-mid); margin-top:5px; font-family:var(--roboto); }
+.ia-mc-sub span { font-weight:500; }
+
+/* ══ TASA ROW ══ */
+.ia-tr { background:var(--card); border:1px solid var(--border); border-radius:var(--radius-card);
+  padding:13px 16px; display:flex; justify-content:space-between; align-items:center; gap:12px; }
+.ia-trl { font-family:var(--poppins); font-size:13px; font-weight:500; color:var(--txt); }
+.ia-trs { font-size:10px; color:var(--txt-mid); margin-top:1px; font-family:var(--roboto); }
+.ia-trv { font-family:var(--poppins); font-size:18px; font-weight:700; color:var(--prim);
+  letter-spacing:-.3px; text-align:right; }
+.ia-trb { margin-top:3px; text-align:right; }
+
+/* CTA inline (caución, LECAP) */
+.ia-tcta { background:var(--neu-bg); border-radius:var(--radius-card);
+  padding:12px 16px; display:flex; justify-content:space-between; align-items:center; gap:12px; }
+.ia-tcta-t { font-family:var(--poppins); font-size:12.5px; font-weight:600; color:var(--prim); }
+.ia-tcta-t small { display:block; font-size:11px; color:var(--prim-lt); font-weight:400; margin-top:2px;
+  font-family:var(--roboto); }
+.ia-tcta a { font-family:var(--poppins); font-size:12px; font-weight:600; background:var(--prim-sec);
+  color:#fff; padding:8px 18px; border-radius:var(--radius-btn); text-decoration:none;
+  white-space:nowrap; flex-shrink:0; transition:background .15s; }
+.ia-tcta a:hover { background:var(--prim); }
+
+/* ══ CALCULADORAS ══ */
+.ia-calcs { background:var(--card); border:1px solid var(--border); border-radius:var(--radius-card); overflow:hidden; }
+.ia-ch { padding:14px 18px; border-bottom:1px solid var(--border);
+  display:flex; justify-content:space-between; align-items:center; }
+.ia-cht { font-family:var(--poppins); font-size:14px; font-weight:600; color:var(--prim); }
+.ia-chs { font-size:11.5px; color:var(--txt-mid); margin-top:2px; font-family:var(--roboto); }
+.ia-chl { font-family:var(--poppins); font-size:12px; font-weight:600; color:var(--prim-sec);
+  text-decoration:none; }
+.ia-chl:hover { color:var(--prim); }
+.ia-cr { display:flex; align-items:center; gap:14px; padding:13px 18px;
+  border-bottom:1px solid var(--border); text-decoration:none; color:inherit; transition:background .12s; }
+.ia-cr:last-child { border-bottom:none; }
+.ia-cr:hover { background:var(--bg); }
+.ia-cr.dis { opacity:.45; pointer-events:none; }
+.ia-ci { width:34px; height:34px; border-radius:var(--radius-sm);
+  display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.ia-ci svg { width:16px; height:16px; }
+.ia-cn { font-family:var(--poppins); font-size:13px; font-weight:600; flex:1; color:var(--txt); }
+.ia-cd { font-size:11.5px; color:var(--txt-mid); margin-top:2px; font-family:var(--roboto); }
+.ia-arr { color:var(--prim-xlt); font-size:13px; }
+
+/* ══ CTA BANNER FINAL ══ */
+.ia-cta { background:linear-gradient(135deg, var(--prim) 0%, var(--prim-sec) 100%);
+  border-radius:var(--radius-card); padding:20px 24px;
+  display:flex; justify-content:space-between; align-items:center; gap:16px; }
+.ia-cta-c { color:rgba(255,255,255,.88); font-size:13.5px; line-height:1.55; font-family:var(--roboto); }
+.ia-cta-c strong { color:#fff; font-weight:700; font-size:15px; display:block; margin-bottom:3px;
+  font-family:var(--poppins); }
+.ia-cta-btn { flex-shrink:0; background:#fff; color:var(--prim); border:none;
+  padding:11px 24px; border-radius:var(--radius-btn); font-size:13px; font-weight:700;
+  cursor:pointer; font-family:var(--poppins); transition:opacity .15s;
+  white-space:nowrap; text-decoration:none; display:inline-block; }
+.ia-cta-btn:hover { opacity:.9; }
+@media(max-width:500px){
+  .ia-cta { flex-direction:column; align-items:flex-start; }
+  .ia-cta-btn { width:100%; text-align:center; }
+}
+
+/* ══ FOOTER ══ */
+.ia-foot { font-size:10px; color:var(--txt-mid); font-family:var(--roboto);
+  text-align:center; padding-bottom:6px; }
+</style>
+
+<div class="ia" id="ia">
+
+<!-- TICKER -->
+<div class="ia-tk"><div class="ia-tt" id="ia-tt"></div></div>
+
+<!-- HEADER -->
+<div class="ia-hd">
+  <div class="ia-hr">
+    <div>
+      <div class="ia-ht">Monitor de mercados</div>
+      <div class="ia-hs">Variables financieras · Argentina y el mundo</div>
+    </div>
+    <div class="ia-upd"><div class="ia-dot"></div><span id="ia-ts">Cargando…</span></div>
+  </div>
+  <div class="ia-tabs">
+    <div class="ia-tab on"  onclick="T('dol',this)">Dólares</div>
+    <div class="ia-tab"     onclick="T('loc',this)">Argentina</div>
+    <div class="ia-tab"     onclick="T('tas',this)">Tasas</div>
+    <div class="ia-tab"     onclick="T('cal',this)">Calculadoras</div>
+    <div class="ia-tab"     onclick="T('mun',this)">Mundo</div>
+  </div>
+</div>
+
+<!-- BODY -->
+<div class="ia-bd">
+
+  <!-- ══ DÓLARES ══ -->
+  <section id="ia-dol">
+    <div class="ia-lbl">Tipos de cambio · en tiempo real</div>
+    <div class="ia-g3">
+      <div class="ia-dc">
+        <div class="ia-dl">Dólar oficial</div>
+        <div class="ia-dv ld" id="d-ofi">…</div>
+        <div id="d-ofi-b"></div>
+        <div class="ia-dcta"><a href="/empezar/">Abrí tu cuenta →</a></div>
+      </div>
+      <div class="ia-dc">
+        <div class="ia-dl">Dólar blue</div>
+        <div class="ia-dv ld" id="d-blu">…</div>
+        <div id="d-blu-b"></div>
+        <div class="ia-dcta"><a href="/empezar/">Consultá opciones legales →</a></div>
+      </div>
+      <div class="ia-dc">
+        <div class="ia-dl">MEP (bolsa)</div>
+        <div class="ia-dv ld" id="d-mep">…</div>
+        <div id="d-mep-b"></div>
+        <div class="ia-dcta"><a href="/empezar/">Comprá MEP con nosotros →</a></div>
+      </div>
+      <div class="ia-dc">
+        <div class="ia-dl">CCL</div>
+        <div class="ia-dv ld" id="d-ccl">…</div>
+        <div id="d-ccl-b"></div>
+        <div class="ia-dcta"><a href="/empezar/">Comprá CCL con nosotros →</a></div>
+      </div>
+      <div class="ia-dc">
+        <div class="ia-dl">Mayorista</div>
+        <div class="ia-dv ld" id="d-may">…</div>
+        <div id="d-may-b"></div>
+        <div class="ia-dcta"><a href="/empezar/">Consultá con un asesor →</a></div>
+      </div>
+      <div class="ia-dc">
+        <div class="ia-dl">Tarjeta / SIRE</div>
+        <div class="ia-dv ld" id="d-tar">…</div>
+        <div id="d-tar-b"></div>
+        <div class="ia-dcta"><a href="/empezar/">Optimizá tus gastos →</a></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="ia-div"></div>
+
+  <!-- ══ ARGENTINA LOCAL ══ -->
+  <section id="ia-loc">
+    <div class="ia-lbl">Mercado local · Argentina</div>
+    <div class="ia-g3">
+      <div class="ia-mc">
+        <div class="ia-mc-lbl">S&P Merval</div>
+        <div class="ia-mc-val" id="merval-val">–</div>
+        <div class="ia-mc-sub" id="merval-sub">Cargando…</div>
+      </div>
+      <div class="ia-mc">
+        <div class="ia-mc-lbl">Riesgo país</div>
+        <div class="ia-mc-val" id="rp-val">–</div>
+        <div class="ia-mc-sub">EMBI+ · <span id="rp-sub">–</span></div>
+      </div>
+      <div class="ia-mc">
+        <div class="ia-mc-lbl">Inflación mensual</div>
+        <div class="ia-mc-val" id="inf-val">–</div>
+        <div class="ia-mc-sub">IPC · <span id="inf-sub">–</span></div>
+      </div>
+    </div>
+    <div class="ia-tcta" style="margin-top:10px;">
+      <div class="ia-tcta-t">¿Querés invertir en el mercado local?
+        <small>Acciones, bonos, CEDEARs y más instrumentos argentinos</small>
+      </div>
+      <a href="/empezar/">Empezar ahora</a>
+    </div>
+  </section>
+
+  <div class="ia-div"></div>
+
+  <!-- ══ TASAS ══ -->
+  <section id="ia-tas">
+    <div class="ia-lbl">Tasas e instrumentos</div>
+    <div class="ia-g2" id="ia-tasas-grid"></div>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px;">
+      <div class="ia-tcta">
+        <div class="ia-tcta-t">Caución bursátil
+          <small>Prestá pesos a 1, 7 o 30 días con garantía de BYMA</small>
+        </div>
+        <a href="/empezar/">Caucionar con nosotros</a>
+      </div>
+      <div class="ia-tcta">
+        <div class="ia-tcta-t">LECAPs y BONCAPs
+          <small>Letras del Tesoro con tasa fija, desde $ 1.000</small>
+        </div>
+        <a href="/empezar/">Comprá tu LECAP</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="ia-div"></div>
+
+  <!-- ══ CALCULADORAS ══ -->
+  <section id="ia-cal">
+    <div class="ia-lbl">Calculadoras y monitores</div>
+    <div class="ia-calcs">
+      <div class="ia-ch">
+        <div>
+          <div class="ia-cht">Herramientas financieras</div>
+          <div class="ia-chs">Calculá rendimientos y compará instrumentos</div>
+        </div>
+        <a href="/calculadoras-y-monitores/" class="ia-chl">Ver todas →</a>
+      </div>
+      <a href="/calculadoras-y-monitores/caucion/" class="ia-cr">
+        <div class="ia-ci" style="background:#EEF3FD;">
+          <svg viewBox="0 0 16 16" fill="none"><path d="M3 12L6 7l3 2.5 4-5.5" stroke="#073AAB" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div>
+          <div class="ia-cn">Calculadora de caución</div>
+          <div class="ia-cd">Rendimiento neto en pesos a 1, 7 y 30 días</div>
+        </div>
+        <span class="b bu" style="margin-right:6px;">Disponible</span>
+        <span class="ia-arr">→</span>
+      </a>
+      <a href="/calculadoras-y-monitores/comparador/" class="ia-cr">
+        <div class="ia-ci" style="background:#EEF3FD;">
+          <svg viewBox="0 0 16 16" fill="none"><rect x="3" y="3" width="10" height="10" rx="2" stroke="#073AAB" stroke-width="1.5"/><path d="M6 8h4M8 6v4" stroke="#073AAB" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <div>
+          <div class="ia-cn">Comparador de tasas</div>
+          <div class="ia-cd">Plazo fijo vs caución vs LECAP vs ON</div>
+        </div>
+        <span class="b bu" style="margin-right:6px;">Disponible</span>
+        <span class="ia-arr">→</span>
+      </a>
+      <a href="/calculadoras-y-monitores/mep/" class="ia-cr">
+        <div class="ia-ci" style="background:#E6F7F2;">
+          <svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5" stroke="#128766" stroke-width="1.5"/><path d="M6.5 8.5L8 10l3-4" stroke="#128766" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div>
+          <div class="ia-cn">Calculadora MEP / CCL</div>
+          <div class="ia-cd">Convertí pesos a dólares financieros</div>
+        </div>
+        <span class="b" style="background:#E6F7F2;color:#128766;margin-right:6px;">Nuevo</span>
+        <span class="ia-arr">→</span>
+      </a>
+      <div class="ia-cr dis">
+        <div class="ia-ci" style="background:#FFF7ED;">
+          <svg viewBox="0 0 16 16" fill="none"><path d="M4 12L8 4l4 8" stroke="#92400E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 9.5h5" stroke="#92400E" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <div>
+          <div class="ia-cn">Monitor LECAPs / BONCAPs</div>
+          <div class="ia-cd">Curva de tasas y precios · próximamente</div>
+        </div>
+        <span class="b bn" style="margin-right:6px;">Pronto</span>
+        <span class="ia-arr" style="color:#ddd;">→</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="ia-div"></div>
+
+  <!-- ══ MUNDO ══ -->
+  <section id="ia-mun">
+    <div class="ia-lbl">Mercados globales · referencial</div>
+    <div class="ia-g2" id="ia-mundo-grid"></div>
+  </section>
+
+  <!-- CTA FINAL -->
+  <div class="ia-cta">
+    <div class="ia-cta-c">
+      <strong>¿Sabés qué hacer con estos números?</strong>
+      Nuestros asesores te explican cómo posicionar tu cartera según el contexto actual. Sin costo, sin compromiso.
+    </div>
+    <a href="/empezar/" class="ia-cta-btn">Hablar con un asesor</a>
+  </div>
+
+  <div class="ia-foot" id="ia-foot">–</div>
+
+</div><!-- /ia-bd -->
+</div><!-- /ia -->
+
+<script>
+(function(){
+
+/* ════════════════════════════════════════════════
+   DATOS MANUALES — editá cuando cambien
+   Última actualización: 7/4/2026
+════════════════════════════════════════════════ */
+var M = {
+  fecha: '7/4/2026',
+  tasas: [
+    { l:'Caución 1 día',        s:'TNA · pesos · BYMA',         v:'34,5%'  },
+    { l:'Caución 7 días',       s:'TNA · pesos · BYMA',         v:'36,2%'  },
+    { l:'Plazo fijo promedio',  s:'TNA bancos · BCRA',          v:'32,0%'  },
+    { l:'LECAP corta (S31M6)',  s:'TIR mercado secundario',      v:'38,4%'  },
+    { l:'Inflación feb 2026',   s:'IPC mensual · INDEC',         v:'2,4%'   },
+    { l:'UVA (hoy)',            s:'Valor diario · BCRA',         v:'$1.897' },
+  ],
+  mundo: [
+    { l:'S&P 500',         s:'EE.UU. · bolsa',     v:'5.396',      c:'-1,1%', up:false },
+    { l:'Nasdaq 100',      s:'EE.UU. · tech',      v:'18.742',     c:'-1,4%', up:false },
+    { l:'Petróleo Brent',  s:'por barril · USD',   v:'USD 84,2',   c:'+1,2%', up:true  },
+    { l:'Soja (CBOT)',     s:'por tonelada · USD', v:'USD 366',    c:'-0,8%', up:false },
+    { l:'Oro',             s:'spot · por oz',      v:'USD 3.012',  c:'+0,4%', up:true  },
+    { l:'Bitcoin',         s:'BTC · USD',          v:'USD 83.410', c:'-2,1%', up:false },
+  ],
+};
+/* ════════════════════════════════════════════════ */
+
+var $  = function(id){ return document.getElementById(id); };
+var fmt = function(n){ return n==null?'–':Number(n).toLocaleString('es-AR'); };
+var fmtPct = function(n,d){ return n==null?'–':(n>0?'+':'')+Number(n).toFixed(d||1)+'%'; };
+
+/* TABS */
+window.T = function(sec, el){
+  document.querySelectorAll('#ia .ia-tab').forEach(function(t){ t.classList.remove('on'); });
+  el.classList.add('on');
+  var s = $('ia-'+sec);
+  if(s) s.scrollIntoView({behavior:'smooth', block:'start'});
+};
+
+/* TASAS render */
+var tg = $('ia-tasas-grid');
+if(tg) tg.innerHTML = M.tasas.map(function(t){
+  return '<div class="ia-tr"><div><div class="ia-trl">'+t.l+'</div><div class="ia-trs">'+t.s+'</div></div>'+
+    '<div><div class="ia-trv">'+t.v+'</div></div></div>';
+}).join('');
+
+/* MUNDO render */
+var mg = $('ia-mundo-grid');
+if(mg) mg.innerHTML = M.mundo.map(function(m){
+  return '<div class="ia-tr"><div><div class="ia-trl">'+m.l+'</div><div class="ia-trs">'+m.s+'</div></div>'+
+    '<div><div class="ia-trv">'+m.v+'</div><div class="ia-trb"><span class="b '+(m.up?'bu':'bd')+'">'+m.c+'</span></div></div></div>';
+}).join('');
+
+/* TICKER */
+function buildTicker(dolItems){
+  var extra = [
+    {l:'Merval',   v:($('merval-val').textContent||'–').replace('–','…'), c:null},
+    {l:'R. País',  v:($('rp-val').textContent||'–').replace('–','…'), c:null},
+    {l:'Soja',     v:'USD 366',    c:'-0,8%', up:false},
+    {l:'Brent',    v:'USD 84,2',   c:'+1,2%', up:true},
+    {l:'Oro',      v:'USD 3.012',  c:'+0,4%', up:true},
+    {l:'S&P 500',  v:'5.396',      c:'-1,1%', up:false},
+    {l:'Bitcoin',  v:'USD 83.410', c:'-2,1%', up:false},
+  ];
+  var all = dolItems.concat(extra);
+  var dbl = all.concat(all);
+  $('ia-tt').innerHTML = dbl.map(function(t){
+    return '<div class="ia-ti">'+
+      '<span class="ia-tl">'+t.l+'</span>'+
+      '<span class="ia-tv">'+t.v+'</span>'+
+      (t.c?'<span class="'+(t.up?'ia-tu':'ia-td')+'">'+t.c+'</span>':'')+
+    '</div>';
+  }).join('');
+}
+buildTicker([{l:'Oficial',v:'…'},{l:'Blue',v:'…'},{l:'MEP',v:'…'},{l:'CCL',v:'…'}]);
+
+/* ── DOLARAPI ───────────────────────── */
+var DMAP = {
+  oficial:         {id:'d-ofi',bid:'d-ofi-b',l:'Oficial'},
+  blue:            {id:'d-blu',bid:'d-blu-b',l:'Blue'},
+  bolsa:           {id:'d-mep',bid:'d-mep-b',l:'MEP'},
+  contadoconliqui: {id:'d-ccl',bid:'d-ccl-b',l:'CCL'},
+  mayorista:       {id:'d-may',bid:'d-may-b',l:'Mayor.'},
+  tarjeta:         {id:'d-tar',bid:'d-tar-b',l:'Tarjeta'},
+};
+function loadDolares(){
+  fetch('https://dolarapi.com/v1/dolares',{cache:'no-store'})
+  .then(function(r){return r.json();})
+  .then(function(data){
+    var td=[];
+    data.forEach(function(d){
+      var cfg=DMAP[d.casa]; if(!cfg) return;
+      var el=$(cfg.id);
+      if(el){el.textContent='$'+fmt(d.venta);el.classList.remove('ld');}
+      var be=$(cfg.bid);
+      if(be){
+        var v=d.variacion;
+        if(v!=null){
+          var cls=v>0?'bu':v<0?'bd':'bn';
+          be.innerHTML='<span class="b '+cls+'">'+(v>0?'+':'')+Number(v).toFixed(1)+'%</span>';
+        } else {
+          be.innerHTML='<span class="b bn">Compra $'+fmt(d.compra)+'</span>';
+        }
+        td.push({l:cfg.l,v:'$'+fmt(d.venta),c:v!=null?(v>0?'+':'')+Number(v).toFixed(1)+'%':null,up:v!=null?v>=0:true});
+      }
+    });
+    buildTicker(td);
+    updateTs();
+  }).catch(function(){
+    ['d-ofi','d-blu','d-mep','d-ccl','d-may','d-tar'].forEach(function(id){
+      var el=$(id); if(el){el.textContent='N/D';el.classList.remove('ld');}
+    });
+  });
+}
+
+/* ── ARGENTINADATOS ─────────────────── */
+function loadArgData(){
+  fetch('https://api.argentinadatos.com/v1/finanzas/indices/riesgo-pais/ultimo',{cache:'no-store'})
+  .then(function(r){return r.json();}).then(function(d){
+    var v=d.valor??d.value;
+    if(v!=null){
+      $('rp-val').textContent=fmt(v)+' pb';
+      $('rp-sub').textContent='al '+(d.fecha?new Date(d.fecha).toLocaleDateString('es-AR'):'hoy');
+    }
+  }).catch(function(){});
+
+  fetch('https://api.argentinadatos.com/v1/finanzas/indices/inflacion/ultimo',{cache:'no-store'})
+  .then(function(r){return r.json();}).then(function(d){
+    var v=d.valor??d.value;
+    if(v!=null){
+      $('inf-val').textContent=Number(v).toFixed(1)+'%';
+      $('inf-sub').textContent='INDEC '+(d.fecha?new Date(d.fecha).toLocaleDateString('es-AR',{month:'short',year:'numeric'}):'');
+    }
+  }).catch(function(){});
+
+  fetch('https://api.argentinadatos.com/v1/finanzas/indices/merval',{cache:'no-store'})
+  .then(function(r){return r.json();}).then(function(data){
+    var arr=Array.isArray(data)?data:[];
+    if(arr.length<2) return;
+    var last=arr[arr.length-1], prev=arr[arr.length-2];
+    var val=last.valor??last.value??last.cierre;
+    var valP=prev.valor??prev.value??prev.cierre;
+    if(val==null) return;
+    $('merval-val').textContent='$'+fmt(Math.round(val));
+    var pct=valP?((val-valP)/valP*100):null;
+    var fecha=last.fecha?new Date(last.fecha).toLocaleDateString('es-AR',{day:'2-digit',month:'2-digit'}):null;
+    $('merval-sub').innerHTML='En pesos'+(pct!=null?' · <span style="color:'+(pct>=0?'var(--up)':'var(--dn)')+'">'+fmtPct(pct)+'</span>':'')+(fecha?' · '+fecha:'');
+  }).catch(function(){
+    $('merval-sub').textContent='dato no disponible';
+  });
+}
+
+/* ── TIMESTAMP ──────────────────────── */
+function updateTs(){
+  var n=new Date();
+  var s=n.toLocaleDateString('es-AR')+' '+n.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})+' hs';
+  var el=$('ia-ts'); if(el) el.textContent='Actualizado '+s;
+  var ft=$('ia-foot');
+  if(ft) ft.textContent='Dólares y mercado local: tiempo real · Tasas y mundo: datos al '+M.fecha+' · Orientativo, no constituye asesoramiento financiero.';
+}
+
+/* ── INIT ───────────────────────────── */
+loadDolares();
+loadArgData();
+setInterval(loadDolares, 5*60*1000);
+setInterval(loadArgData,10*60*1000);
+
+})();
+</script>
